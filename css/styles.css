@@ -943,7 +943,7 @@ a:hover {
   grid-template-columns: 2.1rem 1fr;
   gap: 0.45rem;
   align-items: baseline;
-  padding: 0.5rem 0.65rem;
+  padding: 0.45rem 0.65rem;
   border-left: 2px solid transparent;
   border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
   text-decoration: none;
