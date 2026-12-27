@@ -182,6 +182,65 @@ a:hover {
   color: var(--color-wine-deep);
 }
 
+/* Links editoriais externos (corpo da reportagem e referências) */
+.editorial-link,
+.reference-link {
+  color: var(--color-wine);
+  font-weight: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-gold);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  border-radius: var(--radius-xs);
+  transition:
+    color var(--duration-fast) ease,
+    text-decoration-color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease;
+}
+
+.editorial-link:hover,
+.reference-link:hover {
+  color: var(--color-wine-deep);
+  text-decoration-color: var(--color-wine);
+  background-color: rgba(182, 154, 103, 0.14);
+}
+
+.editorial-link:focus-visible,
+.reference-link:focus-visible {
+  outline: 2px solid var(--color-wine);
+  outline-offset: 3px;
+  border-radius: var(--radius-xs);
+  background-color: rgba(182, 154, 103, 0.16);
+}
+
+.editorial-link::after,
+.reference-link::after {
+  content: '\2197';
+  content: '\2197' / '';
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.8em;
+  line-height: 1;
+  margin-left: 0.18em;
+  color: var(--color-gold-dark);
+  opacity: 0.75;
+  text-decoration: none;
+  vertical-align: 0.06em;
+  transition:
+    transform var(--duration-fast) var(--ease-editorial),
+    opacity var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+}
+
+.editorial-link:hover::after,
+.reference-link:hover::after {
+  opacity: 1;
+  color: var(--color-wine-deep);
+  transform: translate(1px, -1px);
+}
+
 /* Foco visível e acessível */
 :focus-visible {
   outline: 2px solid var(--color-wine);
