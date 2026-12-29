@@ -100,8 +100,8 @@
           <div class="hero__top-right">
             <span class="hero__series-note">Imperatriz (MA) — Gaggiano (Itália)</span>
             <nav class="lang-switch" aria-label="Selecionar idioma">
-              <a href="./index.html" class="lang-switch__btn lang-switch__btn--active" lang="pt-BR" aria-current="page">PT-BR</a>
-              <a href="./it.html" class="lang-switch__btn" lang="it" hreflang="it">IT</a>
+              <a href="./index.html" class="lang-switch__btn lang-switch__btn--active" lang="pt-BR" aria-current="page" data-lang-switch>PT-BR</a>
+              <a href="./it.html" class="lang-switch__btn" lang="it" hreflang="it" data-lang-switch>IT</a>
             </nav>
           </div>
         </div>
@@ -3818,6 +3818,31 @@
           </div>
         </section>
 
+        <section class="contact-contribute" aria-labelledby="contact-contribute-heading" data-contact-box>
+          <div class="contact-contribute__content">
+            <span class="meta-label">Contribua com esta memória</span>
+            <h2 id="contact-contribute-heading" class="contact-contribute__title">Tem lembranças, fotografias ou relatos sobre Albé Ambrogio?</h2>
+            <p class="contact-contribute__text">Esta história segue viva por meio de quem preserva sua memória. Se você conheceu Albé, integra sua família ou deseja compartilhar fotografias, correções e novos detalhes, entre em contato com a equipe: as mensagens serão encaminhadas diretamente à autora da reportagem.</p>
+            <div class="contact-contribute__actions">
+              <button type="button" class="editorial-btn editorial-btn--active" data-contact-mailto>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="4" width="20" height="16" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+                <span>Enviar e-mail</span>
+              </button>
+              <button type="button" class="editorial-btn" data-contact-reveal aria-expanded="false">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span data-contact-reveal-label>Mostrar e copiar e-mail</span>
+              </button>
+            </div>
+            <p class="contact-contribute__revealed" data-contact-output role="status" aria-live="polite" hidden></p>
+          </div>
+        </section>
+
         <section class="expedition-section" aria-labelledby="expedition-heading">
           <span class="meta-label">Ficha técnica</span>
           <h2 id="expedition-heading" class="expedition-section__title">Expediente</h2>
@@ -3846,7 +3871,15 @@
             </div>
             <div class="expedition-item">
               <dt>Desenvolvimento do site</dt>
-              <dd>Laécio Rodrigues</dd>
+              <dd>
+                <a href="https://www.instagram.com/laeciorodrigues" class="credit-link" target="_blank" rel="noopener noreferrer" aria-label="Laécio Rodrigues no Instagram (abre em nova aba)">
+                  Laécio Rodrigues
+                  <svg class="credit-link__icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="7" y1="17" x2="17" y2="7" />
+                    <polyline points="7 7 17 7 17 17" />
+                  </svg>
+                </a>
+              </dd>
             </div>
             <div class="expedition-item">
               <dt>Fotografia e acervo visual</dt>

@@ -26,6 +26,10 @@
         showTranscription: "Leggi trascrizione",
         creditPrefix: "Crediti: ",
         lightboxLabel: "Visualizzazione ingrandita: ",
+        contactSubject: "Reportage Albé Ambrogio — Contatto",
+        contactCopied: "E-mail copiata negli appunti!",
+        contactLabel: "Contatto: ",
+        contactCopyAgain: "Copia e-mail",
       }
     : {
         pctRead: "% lido",
@@ -42,6 +46,10 @@
         showTranscription: "Ver transcrição",
         creditPrefix: "Crédito: ",
         lightboxLabel: "Visualização ampliada: ",
+        contactSubject: "Reportagem Albé Ambrogio — Contato",
+        contactCopied: "E-mail copiado!",
+        contactLabel: "Contato: ",
+        contactCopyAgain: "Copiar e-mail",
       };
 
   /* ---------- Utilitários ---------- */
@@ -121,6 +129,25 @@
       }
     }
 
+    function detectActiveSectionId() {
+      if (sectionsMeta.length === 0) return activeId;
+      var threshold = Math.max(96, Math.round(window.innerHeight * 0.25));
+      var current = sectionsMeta[0].id;
+      for (var i = 0; i < sectionsMeta.length; i++) {
+        var rect = sectionsMeta[i].el.getBoundingClientRect();
+        if (rect.top <= threshold) {
+          current = sectionsMeta[i].id;
+        } else {
+          break;
+        }
+      }
+      var scrollBottom = (window.scrollY || window.pageYOffset || 0) + window.innerHeight;
+      if (scrollBottom >= document.documentElement.scrollHeight - 4) {
+        current = sectionsMeta[sectionsMeta.length - 1].id;
+      }
+      return current;
+    }
+
     function updateProgress() {
       var scrollTop = window.scrollY || window.pageYOffset || 0;
       var docHeight = document.documentElement.scrollHeight - window.innerHeight;
@@ -138,11 +165,16 @@
       if (tabletPct) tabletPct.textContent = currentPct + "%";
       if (mobileFill) mobileFill.style.width = currentPct + "%";
 
-      var meta = sectionsMeta.find(function (s) {
-        return s.id === activeId;
-      });
-      if (meta && mobileCounter) {
-        mobileCounter.textContent = meta.counterLabel + " • " + currentPct + "%";
+      var nextActiveId = detectActiveSectionId();
+      if (nextActiveId !== activeId) {
+        renderActiveSection(nextActiveId);
+      } else {
+        var meta = sectionsMeta.find(function (s) {
+          return s.id === activeId;
+        });
+        if (meta && mobileCounter) {
+          mobileCounter.textContent = meta.counterLabel + " • " + currentPct + "%";
+        }
       }
     }
 
@@ -158,39 +190,8 @@
 
     window.addEventListener("scroll", scheduleProgress, { passive: true });
     window.addEventListener("resize", scheduleProgress, { passive: true });
+    renderActiveSection(detectActiveSectionId());
     updateProgress();
-
-    if ("IntersectionObserver" in window && sectionsMeta.length > 0) {
-      var visibleMap = {};
-      var observer = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            visibleMap[entry.target.id] = entry;
-          });
-          var intersecting = Object.keys(visibleMap)
-            .map(function (k) {
-              return visibleMap[k];
-            })
-            .filter(function (e) {
-              return e.isIntersecting;
-            })
-            .sort(function (a, b) {
-              return a.boundingClientRect.top - b.boundingClientRect.top;
-            });
-
-          if (intersecting.length > 0) {
-            renderActiveSection(intersecting[0].target.id);
-          }
-        },
-        { rootMargin: "-18% 0px -58% 0px", threshold: [0, 0.1, 0.25] },
-      );
-
-      sectionsMeta.forEach(function (s) {
-        observer.observe(s.el);
-      });
-    }
-
-    renderActiveSection(activeId);
 
     /* Drawer Tablet */
     var tabletToggle = document.querySelector("[data-tablet-toggle]");
@@ -267,6 +268,228 @@
       }
       if (tabletDrawer && !tabletDrawer.hidden) {
         setTabletDrawer(false);
+      }
+    });
+
+    return updateProgress;
+  }
+
+  /* ---------- 1B. Sincronização da posição de leitura na troca de idioma ---------- */
+  function initLanguageSync(refreshProgress) {
+    var STORAGE_KEY = "albe_lang_sync";
+    var SECTION_SELECTOR = "#abertura, #introducao, #chapter-01, #chapter-02, #chapter-03, #chapter-04, #chapter-05, #chapter-06, #chapter-07, #encerramento";
+    var BLOCK_SELECTOR = ".reading-column, .media-breakout, .author-profile, .contact-contribute, .expedition-section, .copyright-footer";
+
+    function getTopOffset() {
+      var tabletNav = document.querySelector(".tablet-nav");
+      if (tabletNav && window.getComputedStyle(tabletNav).display !== "none") {
+        return (tabletNav.offsetHeight || 0) + 16;
+      }
+      return 24;
+    }
+
+    function getSectionBlocks(sectionEl) {
+      if (!sectionEl) return [];
+      return Array.prototype.slice.call(sectionEl.querySelectorAll(BLOCK_SELECTOR));
+    }
+
+    function instantScrollTo(y) {
+      var target = Math.max(0, Math.round(y));
+      var htmlEl = document.documentElement;
+      var prevBehavior = htmlEl.style.scrollBehavior;
+      htmlEl.style.scrollBehavior = "auto";
+      try {
+        window.scrollTo({ top: target, behavior: "instant" });
+      } catch (err) {
+        window.scrollTo(0, target);
+      }
+      htmlEl.style.scrollBehavior = prevBehavior;
+    }
+
+    function captureReadingPosition() {
+      var topOffset = getTopOffset();
+      var sections = Array.prototype.slice.call(document.querySelectorAll(SECTION_SELECTOR));
+      if (sections.length === 0) return null;
+
+      var currentSection = sections[0];
+      for (var i = 0; i < sections.length; i++) {
+        var secRect = sections[i].getBoundingClientRect();
+        if (secRect.top <= topOffset + 40) {
+          currentSection = sections[i];
+        } else {
+          break;
+        }
+      }
+
+      var sectionId = currentSection.id;
+      var blocks = getSectionBlocks(currentSection);
+      var blockIndex = 0;
+      var ratio = 0;
+
+      if (blocks.length > 0) {
+        for (var j = 0; j < blocks.length; j++) {
+          var bRect = blocks[j].getBoundingClientRect();
+          if (bRect.top <= topOffset) {
+            blockIndex = j;
+          } else {
+            break;
+          }
+        }
+        var activeRect = blocks[blockIndex].getBoundingClientRect();
+        if (activeRect.height > 0) {
+          var rawRatio = (topOffset - activeRect.top) / activeRect.height;
+          ratio = Math.max(0, Math.min(1, Math.round(rawRatio * 100) / 100));
+        }
+      } else {
+        var sRect = currentSection.getBoundingClientRect();
+        if (sRect.height > 0) {
+          var rawSecRatio = (topOffset - sRect.top) / sRect.height;
+          ratio = Math.max(0, Math.min(1, Math.round(rawSecRatio * 100) / 100));
+        }
+      }
+
+      return {
+        sectionId: sectionId,
+        blockIndex: blockIndex,
+        ratio: ratio,
+        ts: Date.now(),
+      };
+    }
+
+    /* Ao clicar nos seletores de idioma */
+    var langLinks = document.querySelectorAll("[data-lang-switch]");
+    langLinks.forEach(function (link) {
+      link.addEventListener("click", function (e) {
+        if (link.getAttribute("aria-current") === "page") {
+          e.preventDefault();
+          return;
+        }
+
+        e.preventDefault();
+        var rawHref = link.getAttribute("href") || "";
+        var baseUrl = rawHref.split("#")[0].split("?")[0];
+        if (!baseUrl) return;
+
+        var scrollY = window.scrollY || window.pageYOffset || 0;
+        if (scrollY < 80) {
+          try {
+            window.sessionStorage.removeItem(STORAGE_KEY);
+          } catch (err) {}
+          window.location.href = baseUrl;
+          return;
+        }
+
+        var pos = captureReadingPosition();
+        if (!pos) {
+          window.location.href = baseUrl;
+          return;
+        }
+
+        try {
+          window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(pos));
+        } catch (err) {}
+
+        var syncParam = encodeURIComponent(pos.sectionId) + "." + pos.blockIndex + "." + Math.round(pos.ratio * 100);
+        window.location.href = baseUrl + "?sync=" + syncParam;
+      });
+    });
+
+    /* Ao carregar a página: restaura posição se houver sync válido */
+    var syncState = null;
+    var urlParams = new URLSearchParams(window.location.search);
+    var syncQuery = urlParams.get("sync");
+
+    if (syncQuery) {
+      var parts = syncQuery.split(".");
+      if (parts.length === 3) {
+        var qSectionId = parts[0];
+        var qBlockIdx = parseInt(parts[1], 10);
+        var qRatioPct = parseInt(parts[2], 10);
+        if (qSectionId && Number.isFinite(qBlockIdx) && qBlockIdx >= 0 && Number.isFinite(qRatioPct)) {
+          syncState = {
+            sectionId: qSectionId,
+            blockIndex: qBlockIdx,
+            ratio: Math.max(0, Math.min(1, qRatioPct / 100)),
+          };
+        }
+      }
+    }
+
+    var storedRaw = null;
+    try {
+      storedRaw = window.sessionStorage.getItem(STORAGE_KEY);
+      window.sessionStorage.removeItem(STORAGE_KEY);
+    } catch (err) {}
+
+    if (!syncState && storedRaw) {
+      try {
+        var parsed = JSON.parse(storedRaw);
+        if (parsed && parsed.sectionId && Date.now() - Number(parsed.ts || 0) < 15000) {
+          var sBlockIdx = parseInt(parsed.blockIndex, 10);
+          var sRatio = Number(parsed.ratio);
+          syncState = {
+            sectionId: String(parsed.sectionId),
+            blockIndex: Number.isFinite(sBlockIdx) && sBlockIdx >= 0 ? sBlockIdx : 0,
+            ratio: Number.isFinite(sRatio) ? Math.max(0, Math.min(1, sRatio)) : 0,
+          };
+        }
+      } catch (err) {}
+    }
+
+    if (syncQuery && (window.location.protocol === "http:" || window.location.protocol === "https:")) {
+      try {
+        urlParams.delete("sync");
+        var remaining = urlParams.toString();
+        var cleanUrl = window.location.pathname + (remaining ? "?" + remaining : "") + window.location.hash;
+        window.history.replaceState(null, "", cleanUrl);
+      } catch (err) {}
+    }
+
+    if (!syncState) return;
+
+    var targetSection = document.getElementById(syncState.sectionId);
+    if (!targetSection) return;
+
+    var userInteracted = false;
+    function markUserInteracted() {
+      userInteracted = true;
+    }
+    ["wheel", "touchstart", "pointerdown", "keydown"].forEach(function (evtName) {
+      window.addEventListener(evtName, markUserInteracted, { once: true, passive: true });
+    });
+
+    function getTargetElement() {
+      var blocks = getSectionBlocks(targetSection);
+      if (blocks.length === 0) return targetSection;
+      var clampedIdx = Math.max(0, Math.min(syncState.blockIndex, blocks.length - 1));
+      return blocks[clampedIdx];
+    }
+
+    function applySyncScroll() {
+      if (userInteracted) return;
+      var targetEl = getTargetElement();
+      var topOffset = getTopOffset();
+      var rect = targetEl.getBoundingClientRect();
+      var currentScrollY = window.scrollY || window.pageYOffset || 0;
+      var targetY = rect.top + currentScrollY - topOffset + rect.height * syncState.ratio;
+      instantScrollTo(targetY);
+      if (typeof refreshProgress === "function") {
+        refreshProgress();
+      }
+    }
+
+    applySyncScroll();
+    window.requestAnimationFrame(applySyncScroll);
+    window.setTimeout(applySyncScroll, 150);
+    window.setTimeout(applySyncScroll, 450);
+    window.addEventListener("load", applySyncScroll, { once: true });
+
+    var targetElForImgs = getTargetElement();
+    var allImgs = document.querySelectorAll("img");
+    allImgs.forEach(function (img) {
+      if (!img.complete && (img.compareDocumentPosition(targetElForImgs) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+        img.addEventListener("load", applySyncScroll, { once: true });
+        img.addEventListener("error", applySyncScroll, { once: true });
       }
     });
   }
@@ -720,23 +943,75 @@
     });
   }
 
+  /* ---------- 7. Contato e colaboração (proteção anti-spam) ---------- */
+  function initContactContribute() {
+    var box = document.querySelector("[data-contact-box]");
+    if (!box) return;
+
+    var mailtoBtn = box.querySelector("[data-contact-mailto]");
+    var revealBtn = box.querySelector("[data-contact-reveal]");
+    var revealLabel = box.querySelector("[data-contact-reveal-label]");
+    var output = box.querySelector("[data-contact-output]");
+
+    function buildContactAddress() {
+      var u = ["laecio", "francisco"].join("");
+      var d = ["gmail", "com"].join(".");
+      return u + String.fromCharCode(64) + d;
+    }
+
+    function renderRevealedAddress(addr, copied) {
+      if (!output) return;
+      output.textContent = "";
+      output.appendChild(document.createTextNode(i18n.contactLabel));
+      var codeEl = document.createElement("code");
+      codeEl.textContent = addr;
+      output.appendChild(codeEl);
+      if (copied) {
+        var statusEl = document.createElement("span");
+        statusEl.className = "contact-contribute__copied";
+        statusEl.textContent = i18n.contactCopied;
+        output.appendChild(statusEl);
+      }
+      output.hidden = false;
+    }
+
+    if (mailtoBtn) {
+      mailtoBtn.addEventListener("click", function () {
+        var addr = buildContactAddress();
+        window.location.href = "mailto:" + addr + "?subject=" + encodeURIComponent(i18n.contactSubject);
+      });
+    }
+
+    if (revealBtn) {
+      revealBtn.addEventListener("click", function () {
+        var addr = buildContactAddress();
+        revealBtn.setAttribute("aria-expanded", "true");
+        if (revealLabel) {
+          revealLabel.textContent = i18n.contactCopyAgain;
+        }
+        renderRevealedAddress(addr, false);
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard
+            .writeText(addr)
+            .then(function () {
+              renderRevealedAddress(addr, true);
+            })
+            .catch(function () {});
+        }
+      });
+    }
+  }
+
   /* ---------- Inicialização ---------- */
   document.addEventListener("DOMContentLoaded", function () {
-    initNavigationAndProgress();
+    var refreshProgress = initNavigationAndProgress();
+    initLanguageSync(refreshProgress);
     initAudioPlayers();
     initHistoricalImages();
     initAnnotatedImages();
     initFacsimiles();
     initLightbox();
+    initContactContribute();
   });
 })();
-document.querySelectorAll("[data-lang-switch]").forEach((link) => {
-  link.addEventListener("click", () => {
-    const active = document.querySelector(".chapter-rail__link--active");
-    const targetId = active?.getAttribute("data-nav-target");
-    if (targetId && !link.getAttribute("aria-current")) {
-      const base = link.getAttribute("href").split("#")[0];
-      link.setAttribute("href", `${base}#${targetId}`);
-    }
-  });
-});

@@ -100,8 +100,8 @@
           <div class="hero__top-right">
             <span class="hero__series-note">Imperatriz (Maranhão, Brasile) — Gaggiano (Italia)</span>
             <nav class="lang-switch" aria-label="Seleziona la lingua">
-              <a href="./index.html" class="lang-switch__btn" lang="pt-BR" hreflang="pt-BR">PT-BR</a>
-              <a href="./it.html" class="lang-switch__btn lang-switch__btn--active" lang="it" hreflang="it" aria-current="page">IT</a>
+              <a href="./index.html" class="lang-switch__btn" lang="pt-BR" hreflang="pt-BR" data-lang-switch>PT-BR</a>
+              <a href="./it.html" class="lang-switch__btn lang-switch__btn--active" lang="it" hreflang="it" aria-current="page" data-lang-switch>IT</a>
             </nav>
           </div>
         </div>
@@ -3815,6 +3815,31 @@
           </div>
         </section>
 
+        <section class="contact-contribute" aria-labelledby="contact-contribute-heading" data-contact-box>
+          <div class="contact-contribute__content">
+            <span class="meta-label">Contribuisci a questa memoria</span>
+            <h2 id="contact-contribute-heading" class="contact-contribute__title">Hai ricordi, fotografie o testimonianze su Albé Ambrogio?</h2>
+            <p class="contact-contribute__text">Questa storia continua a vivere attraverso chi ne custodisce la memoria. Se fai parte della famiglia di Albé, lo hai conosciuto a Imperatriz, a Gaggiano o a Legnano, oppure desideri condividere fotografie, correzioni e nuovi dettagli, scrivi al nostro team: ogni messaggio sarà inoltrato direttamente all’autrice del reportage.</p>
+            <div class="contact-contribute__actions">
+              <button type="button" class="editorial-btn editorial-btn--active" data-contact-mailto>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="4" width="20" height="16" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
+                <span>Invia un’e-mail</span>
+              </button>
+              <button type="button" class="editorial-btn" data-contact-reveal aria-expanded="false">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span data-contact-reveal-label>Mostra e copia e-mail</span>
+              </button>
+            </div>
+            <p class="contact-contribute__revealed" data-contact-output role="status" aria-live="polite" hidden></p>
+          </div>
+        </section>
+
         <section class="expedition-section" aria-labelledby="expedition-heading">
           <span class="meta-label">Scheda tecnica</span>
           <h2 id="expedition-heading" class="expedition-section__title">Colophon</h2>
@@ -3843,7 +3868,15 @@
             </div>
             <div class="expedition-item">
               <dt>Sviluppo del sito</dt>
-              <dd>Laécio Rodrigues</dd>
+              <dd>
+                <a href="https://www.instagram.com/laeciorodrigues" class="credit-link" target="_blank" rel="noopener noreferrer" aria-label="Laécio Rodrigues su Instagram (apre in una nuova scheda)">
+                  Laécio Rodrigues
+                  <svg class="credit-link__icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="7" y1="17" x2="17" y2="7" />
+                    <polyline points="7 7 17 7 17 17" />
+                  </svg>
+                </a>
+              </dd>
             </div>
             <div class="expedition-item">
               <dt>Fotografie e archivio visivo</dt>
