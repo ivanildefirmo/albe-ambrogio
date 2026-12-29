@@ -8,6 +8,42 @@
 (function () {
   "use strict";
 
+  /* ---------- Idioma (PT-BR / IT) ---------- */
+  var isIt = (document.documentElement.lang || "").toLowerCase().indexOf("it") === 0;
+  var i18n = isIt
+    ? {
+        pctRead: "% letto",
+        audioDefaultTitle: "audio",
+        pauseAudio: "Metti in pausa l’audio: ",
+        playAudio: "Riproduci l’audio: ",
+        unmuteAudio: "Attiva l’audio",
+        muteAudio: "Disattiva l’audio",
+        pointPrefix: "Punto ",
+        pointOf: " di ",
+        copyCoords: "Copia coordinate",
+        copiedCoords: "Copiato!",
+        hideTranscription: "Nascondi trascrizione",
+        showTranscription: "Leggi trascrizione",
+        creditPrefix: "Crediti: ",
+        lightboxLabel: "Visualizzazione ingrandita: ",
+      }
+    : {
+        pctRead: "% lido",
+        audioDefaultTitle: "áudio",
+        pauseAudio: "Pausar áudio: ",
+        playAudio: "Reproduzir áudio: ",
+        unmuteAudio: "Ativar som",
+        muteAudio: "Silenciar áudio",
+        pointPrefix: "Ponto ",
+        pointOf: " de ",
+        copyCoords: "Copiar coordenadas",
+        copiedCoords: "Copiado!",
+        hideTranscription: "Ocultar transcrição",
+        showTranscription: "Ver transcrição",
+        creditPrefix: "Crédito: ",
+        lightboxLabel: "Visualização ampliada: ",
+      };
+
   /* ---------- Utilitários ---------- */
   function formatTime(seconds) {
     if (!Number.isFinite(seconds) || seconds < 0) return "00:00";
@@ -97,7 +133,7 @@
       if (railFill) railFill.style.width = currentPct + "%";
       if (railPct) {
         railPct.textContent = currentPct + "%";
-        railPct.setAttribute("aria-label", currentPct + "% lido");
+        railPct.setAttribute("aria-label", currentPct + i18n.pctRead);
       }
       if (tabletPct) tabletPct.textContent = currentPct + "%";
       if (mobileFill) mobileFill.style.width = currentPct + "%";
@@ -258,12 +294,12 @@
       if (!audio || !controls || !playBtn) return;
       allAudios.push({ audio: audio, updatePlayUI: updatePlayUI });
 
-      var title = card.getAttribute("data-audio-title") || "áudio";
+      var title = card.getAttribute("data-audio-title") || i18n.audioDefaultTitle;
 
       function updatePlayUI(playing) {
         if (playIcon) playIcon.hidden = playing;
         if (pauseIcon) pauseIcon.hidden = !playing;
-        playBtn.setAttribute("aria-label", (playing ? "Pausar áudio: " : "Reproduzir áudio: ") + title);
+        playBtn.setAttribute("aria-label", (playing ? i18n.pauseAudio : i18n.playAudio) + title);
       }
 
       function updateMuteUI() {
@@ -271,7 +307,7 @@
         if (volIcon) volIcon.hidden = muted;
         if (volOffIcon) volOffIcon.hidden = !muted;
         if (muteBtn) {
-          muteBtn.setAttribute("aria-label", muted ? "Ativar som" : "Silenciar áudio");
+          muteBtn.setAttribute("aria-label", muted ? i18n.unmuteAudio : i18n.muteAudio);
         }
         if (volRange) {
           volRange.value = muted ? "0" : String(audio.volume);
@@ -459,7 +495,7 @@
         } else {
           var spot = spots[activeIndex];
           if (panelBadge) {
-            panelBadge.textContent = "Ponto " + (activeIndex + 1) + " de " + spots.length;
+            panelBadge.textContent = i18n.pointPrefix + (activeIndex + 1) + i18n.pointOf + spots.length;
           }
           if (panelTitle) panelTitle.textContent = spot.label;
           if (panelBody) panelBody.textContent = spot.description;
@@ -550,7 +586,7 @@
           }
           if (calCopy) {
             calCopy.hidden = false;
-            calCopy.textContent = "Copiar coordenadas";
+            calCopy.textContent = i18n.copyCoords;
           }
         });
 
@@ -560,9 +596,9 @@
             navigator.clipboard
               .writeText('"x": ' + lastCoords.x + ', "y": ' + lastCoords.y)
               .then(function () {
-                calCopy.textContent = "Copiado!";
+                calCopy.textContent = i18n.copiedCoords;
                 window.setTimeout(function () {
-                  calCopy.textContent = "Copiar coordenadas";
+                  calCopy.textContent = i18n.copyCoords;
                 }, 2000);
               })
               .catch(function () {});
@@ -591,7 +627,7 @@
           toggleBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
           toggleBtn.classList.toggle("editorial-btn--active", willOpen);
           if (labelSpan) {
-            labelSpan.textContent = willOpen ? "Ocultar transcrição" : "Ver transcrição";
+            labelSpan.textContent = willOpen ? i18n.hideTranscription : i18n.showTranscription;
           }
         });
       }
@@ -643,11 +679,11 @@
       if (titleEl) titleEl.textContent = title;
       if (captionEl) captionEl.textContent = caption;
       if (creditEl) {
-        creditEl.textContent = credit ? "Crédito: " + credit : "";
+        creditEl.textContent = credit ? i18n.creditPrefix + credit : "";
         creditEl.hidden = !credit;
       }
 
-      overlay.setAttribute("aria-label", "Visualização ampliada: " + title);
+      overlay.setAttribute("aria-label", i18n.lightboxLabel + title);
       overlay.hidden = false;
       lockBodyScroll(true);
       if (closeBtn) closeBtn.focus();
